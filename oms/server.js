@@ -60,7 +60,6 @@ if (ensureMark()) { try { writeSafe(DB_FILE, JSON.stringify(db)); } catch (e) { 
 /* ---------- uzoq muddatli ishlash: kundalik zaxira, jurnal, xatolarni yozish ----------
  * Server oylab toʻxtamasdan ishlashi mumkin, shuning uchun zaxira nusxa faqat ishga tushganda emas, har kuni olinadi. */
 const LOG_FILE = path.join(DATA, 'server.log');
-const KEEP_BACKUPS = 120;        // oxirgi ~4 oylik kundalik nusxalar saqlanadi
 function logLine(s) {
   try {
     if (fs.existsSync(LOG_FILE) && fs.statSync(LOG_FILE).size > 5 * 1048576) fs.renameSync(LOG_FILE, LOG_FILE.replace(/\.log$/, '.old.log'));
@@ -77,11 +76,7 @@ function dailyBackup() {
       const uf = path.join(DATA, 'users.json'); if (fs.existsSync(uf)) fs.copyFileSync(uf, path.join(BACKUPS, 'users-' + day + '.json'));
       logLine('Zaxira nusxa olindi: ' + path.basename(bk));
     }
-    // eski nusxalar: oxirgi KEEP_BACKUPS kunlik qoladi
-    ['db-', 'users-'].forEach(function (pre) {
-      const list = fs.readdirSync(BACKUPS).filter(function (f) { return f.indexOf(pre) === 0 && /\.json$/.test(f); }).sort();
-      list.slice(0, Math.max(0, list.length - KEEP_BACKUPS)).forEach(function (f) { try { fs.unlinkSync(path.join(BACKUPS, f)); } catch (e) { /* */ } });
-    });
+    // kunlik nusxalar HECH QACHON oʻchirilmaydi: yillar davomida saqlanadi
   } catch (e) { logLine('Zaxira nusxa olinmadi: ' + e.message); }
   hourlyBackup();
 }
